@@ -2,7 +2,7 @@
 name = "fhttp-core"
 version = "2.1.0"
 authors = ["René Perschon <rene.perschon@akelius.de>"]
-edition = "2021"
+edition = "2024"
 license = "MIT"
 description = "core library for the fhttp tool"
 homepage = "https://github.com/Leopard2A5/fhttp"
