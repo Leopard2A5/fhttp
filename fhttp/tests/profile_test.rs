@@ -1,7 +1,3 @@
-extern crate assert_cmd;
-extern crate indoc;
-extern crate mockito;
-
 use assert_cmd::Command;
 use fhttp_core::path_utils::CanonicalizedPathBuf;
 use fhttp_test_utils::write_test_file;

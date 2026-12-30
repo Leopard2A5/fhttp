@@ -1,5 +1,3 @@
-extern crate assert_cmd;
-
 use assert_cmd::Command;
 use fhttp_test_utils::write_test_file;
 use temp_dir::TempDir;

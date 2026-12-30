@@ -1,7 +1,3 @@
-extern crate assert_cmd;
-extern crate mockito;
-extern crate temp_dir;
-
 use assert_cmd::Command;
 use fhttp_test_utils::write_test_file;
 use indoc::{formatdoc, indoc};

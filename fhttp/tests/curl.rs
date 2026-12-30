@@ -1,7 +1,3 @@
-extern crate assert_cmd;
-extern crate mockito;
-extern crate reqwest;
-
 use anyhow::Result;
 use assert_cmd::Command;
 use async_std::task::block_on;

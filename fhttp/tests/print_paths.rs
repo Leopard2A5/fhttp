@@ -1,7 +1,3 @@
-extern crate assert_cmd;
-extern crate predicates;
-extern crate wiremock;
-
 use anyhow::Result;
 use assert_cmd::Command;
 use fhttp_test_utils::write_test_file;
