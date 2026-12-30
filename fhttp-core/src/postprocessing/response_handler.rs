@@ -52,7 +52,7 @@ fn process_body_json(json_path: &str, body: &str) -> Result<String> {
     }
 }
 
-fn process_response_rhai(program: &String, response: ResponseHandlerInput) -> Result<String> {
+fn process_response_rhai(program: &str, response: ResponseHandlerInput) -> Result<String> {
     let ResponseHandlerInput { status_code, body } = response;
     let engine = Engine::new();
     let mut scope = Scope::new();

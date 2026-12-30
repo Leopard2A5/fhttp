@@ -73,9 +73,7 @@ impl Profile {
             .borrow()
             .get(&key)
             .and_then(|variable| match variable {
-                &ProfileVariable::Request { ref request } => {
-                    Some(PathBuf::from_str(request).unwrap())
-                }
+                ProfileVariable::Request { request } => Some(PathBuf::from_str(request).unwrap()),
                 _ => None,
             })
     }
