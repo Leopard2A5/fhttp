@@ -1,6 +1,6 @@
-use std::fmt::Debug;
-use anyhow::{bail, format_err, Context, Result};
+use anyhow::{Context, Result, bail, format_err};
 use rhai::{Engine, EvalAltResult, Scope};
+use std::fmt::Debug;
 
 #[derive(Debug, Eq, PartialEq, Clone)]
 pub enum ResponseHandler {
@@ -66,9 +66,11 @@ fn process_response_rhai(program: &String, response: ResponseHandlerInput) -> Re
             EvalAltResult::ErrorMismatchOutputType(_type_requested, type_got, _pos) => {
                 match type_got.as_str() {
                     "()" => Ok(body),
-                    _ => bail!("Rhai scripts must return a String or nothing at all, this script returned type '{type_got}'"),
+                    _ => bail!(
+                        "Rhai scripts must return a String or nothing at all, this script returned type '{type_got}'"
+                    ),
                 }
-            },
+            }
             _ => Err(format_err!("{}", e)),
         },
     }
@@ -93,11 +95,15 @@ mod json_tests {
                 }
             }
         "
-        ).to_string();
+        )
+        .to_string();
         let handler = ResponseHandler::Json {
             json_path: "$.a.b.c".into(),
         };
-        let result = handler.process_body(ResponseHandlerInput{ body, status_code: 200 });
+        let result = handler.process_body(ResponseHandlerInput {
+            body,
+            status_code: 200,
+        });
 
         assert_ok!(result, String::from("success"));
     }
@@ -114,11 +120,15 @@ mod json_tests {
                 }
             }
         "
-        ).to_string();
+        )
+        .to_string();
         let handler = ResponseHandler::Json {
             json_path: "$.a.b.c".into(),
         };
-        let result = handler.process_body(ResponseHandlerInput { body, status_code: 200 });
+        let result = handler.process_body(ResponseHandlerInput {
+            body,
+            status_code: 200,
+        });
 
         assert_ok!(result, String::from("3.141"));
     }
@@ -132,7 +142,10 @@ mod deno_tests {
     fn should_not_support_deno_anymore() {
         let body = "this is the response body".to_string();
         let handler = ResponseHandler::Deno { program: "".into() };
-        let result = handler.process_body(ResponseHandlerInput { body, status_code: 200 });
+        let result = handler.process_body(ResponseHandlerInput {
+            body,
+            status_code: 200,
+        });
 
         assert_err!(result, "deno response handlers are no longer supported.");
     }
@@ -140,9 +153,9 @@ mod deno_tests {
 
 #[cfg(test)]
 mod rhai_tests {
-    use indoc::indoc;
-    use insta::{assert_debug_snapshot};
     use super::*;
+    use indoc::indoc;
+    use insta::assert_debug_snapshot;
 
     #[test]
     fn should_pass_in_the_status_code() {
@@ -151,18 +164,23 @@ mod rhai_tests {
             status_code: 200,
         };
         let handler = ResponseHandler::Rhai {
-            program: indoc! ("
+            program: indoc!(
+                "
                 if status == 200 {
                     return \"true\";
                 } else {
                     return \"false\"
                 }
-            ").to_string(),
+            "
+            )
+            .to_string(),
         };
-        let result = handler.process_body(input).expect("failed to invoke handler");
+        let result = handler
+            .process_body(input)
+            .expect("failed to invoke handler");
         assert_debug_snapshot!(result, @r#""true""#);
     }
-    
+
     #[test]
     fn should_pass_in_the_body() {
         let input = ResponseHandlerInput {
@@ -170,11 +188,16 @@ mod rhai_tests {
             status_code: 200,
         };
         let handler = ResponseHandler::Rhai {
-            program: indoc! ("
+            program: indoc!(
+                "
                 body + \", world!\"
-            ").to_string(),
+            "
+            )
+            .to_string(),
         };
-        let result = handler.process_body(input).expect("failed to invoke handler");
+        let result = handler
+            .process_body(input)
+            .expect("failed to invoke handler");
         assert_debug_snapshot!(result, @r#""hello, world!""#);
     }
 
@@ -185,11 +208,14 @@ mod rhai_tests {
             status_code: 500,
         };
         let handler = ResponseHandler::Rhai {
-            program: indoc! ("
+            program: indoc!(
+                "
                 if status != 200 {
                     throw \"status was not 200!\";
                 }
-            ").to_string(),
+            "
+            )
+            .to_string(),
         };
         let result = handler.process_body(input);
         assert_debug_snapshot!(result, @r#"
@@ -206,12 +232,17 @@ mod rhai_tests {
             status_code: 200,
         };
         let handler = ResponseHandler::Rhai {
-            program: indoc! ("
+            program: indoc!(
+                "
                 let parsed = parse_json(body);
                 parsed[\"foo\"][1].to_string()
-            ").to_string(),
+            "
+            )
+            .to_string(),
         };
-        let result = handler.process_body(input).expect("failed to invoke handler");
+        let result = handler
+            .process_body(input)
+            .expect("failed to invoke handler");
         assert_debug_snapshot!(result, @r#""2""#);
     }
 
@@ -224,7 +255,9 @@ mod rhai_tests {
         let handler = ResponseHandler::Rhai {
             program: "let x = 2 + 2;".to_string(),
         };
-        let result = handler.process_body(input).expect("failed to invoke handler");
+        let result = handler
+            .process_body(input)
+            .expect("failed to invoke handler");
         assert_debug_snapshot!(result, @r#""body""#);
     }
 

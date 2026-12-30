@@ -5,9 +5,9 @@ use reqwest::blocking::multipart;
 use reqwest::header::HeaderMap;
 use reqwest::{Method, Url};
 
+use crate::postprocessing::response_handler::ResponseHandlerInput;
 use crate::request::body::{Body, MultipartPart};
 use crate::{Response, ResponseHandler};
-use crate::postprocessing::response_handler::ResponseHandlerInput;
 
 pub struct Client;
 
@@ -77,15 +77,18 @@ impl Client {
         let response = req_builder.send()?;
         let status = response.status();
         let text = response.text()?;
-        let response_handler_input = ResponseHandlerInput { status_code: status.as_u16(), body: text };
+        let response_handler_input = ResponseHandlerInput {
+            status_code: status.as_u16(),
+            body: text,
+        };
 
         let body = match (status.is_success(), response_handler) {
-            | (_, Some(handler @ ResponseHandler::Rhai { .. }))
-            | (true, Some(handler))
-            => handler.process_body(response_handler_input)?,
+            (_, Some(handler @ ResponseHandler::Rhai { .. })) | (true, Some(handler)) => {
+                handler.process_body(response_handler_input)?
+            }
             _ => response_handler_input.body,
         };
-        
+
         Ok(Response::new(status, body))
     }
 }

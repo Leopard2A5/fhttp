@@ -3,17 +3,14 @@ use reqwest::StatusCode;
 #[derive(Debug)]
 pub struct Response {
     status: StatusCode,
-    body: String
+    body: String,
 }
 
 impl Response {
-    pub fn new <S: Into<String>> (
-        status: StatusCode,
-        body: S
-    ) -> Self {
+    pub fn new<S: Into<String>>(status: StatusCode, body: S) -> Self {
         Response {
             status,
-            body: body.into()
+            body: body.into(),
         }
     }
 

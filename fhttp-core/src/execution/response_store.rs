@@ -1,5 +1,5 @@
-use std::collections::HashMap;
 use crate::path_utils::CanonicalizedPathBuf;
+use std::collections::HashMap;
 
 #[derive(Debug)]
 pub struct ResponseStore {
@@ -8,14 +8,12 @@ pub struct ResponseStore {
 
 impl ResponseStore {
     pub fn new() -> Self {
-        ResponseStore { response_data: HashMap::new(), }
+        ResponseStore {
+            response_data: HashMap::new(),
+        }
     }
 
-    pub fn store<V: Into<String>>(
-        &mut self,
-        path: CanonicalizedPathBuf,
-        value: V
-    ) {
+    pub fn store<V: Into<String>>(&mut self, path: CanonicalizedPathBuf, value: V) {
         self.response_data.insert(path, value.into());
     }
 

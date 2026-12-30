@@ -20,13 +20,15 @@ async fn test() -> Result<()> {
     let req = write_test_file(
         &workdir,
         "req.http",
-        indoc!("
+        indoc!(
+            "
             POST ${env(URL)}/
 
             > {%
                 json $.data.numbers
             %}
-        ")
+        "
+        ),
     )?;
 
     Mock::given(method("POST"))

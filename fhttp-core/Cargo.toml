@@ -40,3 +40,4 @@ wiremock-multipart.workspace = true
 rstest.workspace = true
 temp-dir.workspace = true
 insta.workspace = true
+temp-env.workspace = true

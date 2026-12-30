@@ -1,10 +1,10 @@
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use linked_hash_set::LinkedHashSet;
 
-use crate::path_utils::{CanonicalizedPathBuf, RelativePath};
-use crate::request_sources::variable_support::{get_env_vars, EnvVarOccurrence};
 use crate::Profile;
 use crate::RequestSource;
+use crate::path_utils::{CanonicalizedPathBuf, RelativePath};
+use crate::request_sources::variable_support::{EnvVarOccurrence, get_env_vars};
 
 pub fn plan_request_order(
     initial_requests: Vec<RequestSource>,

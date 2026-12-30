@@ -5,9 +5,9 @@ extern crate reqwest;
 use anyhow::Result;
 use assert_cmd::Command;
 use async_std::task::block_on;
+use fhttp_core::path_utils::canonicalize;
 use fhttp_test_utils::write_test_file;
 use temp_dir::TempDir;
-use fhttp_core::path_utils::canonicalize;
 
 #[test]
 fn should_show_error_when_asked_to_output_dependencies() -> Result<()> {
@@ -17,17 +17,9 @@ fn should_show_error_when_asked_to_output_dependencies() -> Result<()> {
 async fn test() -> Result<()> {
     let workdir = TempDir::new()?;
 
-    let req1 = write_test_file(
-        &workdir,
-        "req1.http",
-        "GET http://localhost"
-    )?;
+    let req1 = write_test_file(&workdir, "req1.http", "GET http://localhost")?;
 
-    let req2 = write_test_file(
-        &workdir,
-        "req2.http",
-        r#"GET ${request("req1.http")}"#
-    )?;
+    let req2 = write_test_file(&workdir, "req2.http", r#"GET ${request("req1.http")}"#)?;
 
     let workdir = canonicalize(workdir.path())?;
     let req1 = workdir.join(req1);

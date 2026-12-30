@@ -27,7 +27,8 @@ async fn async_test() -> Result<()> {
             > {%
                 json $.data.numbers
             %}
-        ")
+        "
+        ),
     )?;
 
     let mock_server = MockServer::start().await;

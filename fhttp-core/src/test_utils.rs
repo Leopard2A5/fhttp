@@ -1,15 +1,15 @@
-#[cfg(test)] extern crate temp_dir;
-use std::path::PathBuf;
+#[cfg(test)]
+extern crate temp_dir;
 use crate::path_utils::{CanonicalizedPathBuf, canonicalize};
+use std::path::PathBuf;
 
-#[cfg(test)] use anyhow::Result;
-#[cfg(test)] use temp_dir::TempDir;
+#[cfg(test)]
+use anyhow::Result;
+#[cfg(test)]
+use temp_dir::TempDir;
 
 pub fn root() -> CanonicalizedPathBuf {
-    canonicalize(
-        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .parent().unwrap()
-    ).unwrap()
+    canonicalize(PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().unwrap()).unwrap()
 }
 
 #[cfg(test)]

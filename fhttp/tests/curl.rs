@@ -7,16 +7,15 @@ use assert_cmd::Command;
 use async_std::task::block_on;
 use fhttp_core::execution::curl::Curl;
 use fhttp_core::path_utils::canonicalize;
-use fhttp_core::request::body::Body;
 use fhttp_core::request::Request;
+use fhttp_core::request::body::Body;
 use fhttp_test_utils::write_test_file;
-use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
+use indoc::{formatdoc, indoc};
 use reqwest::Method;
+use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
 use temp_dir::TempDir;
-use std::env;
 use wiremock::matchers::{body_string_contains, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
-use indoc::{indoc, formatdoc};
 
 #[test]
 fn curl_invocation_with_dependency() -> Result<()> {
@@ -25,9 +24,6 @@ fn curl_invocation_with_dependency() -> Result<()> {
 
 async fn test() -> Result<()> {
     let mock_server = MockServer::start().await;
-    env::set_var("URL", mock_server.uri());
-    env::set_var("USERNAME", "username_secret");
-    env::set_var("PASSWORD", "password_secret");
 
     Mock::given(method("POST"))
         .and(path("/token"))
@@ -53,14 +49,16 @@ async fn test() -> Result<()> {
         headers,
         body: Body::Plain(body.clone()),
         response_handler: None,
-    }.curl();
+    }
+    .curl();
 
     let workdir = TempDir::new()?;
 
     write_test_file(
         &workdir,
         "token.http",
-        indoc!("
+        indoc!(
+            "
             POST ${env(URL)}/token
             Content-Type: application/json
             
@@ -72,13 +70,15 @@ async fn test() -> Result<()> {
             > {%
                 json $.token
             %}
-        ")
+        "
+        ),
     )?;
 
     let req = write_test_file(
         &workdir,
         "req.http",
-        &formatdoc!("
+        &formatdoc!(
+            "
             POST ${{env(URL)}}/resources
             Authorization: Bearer ${{request(\"token.http\")}}
             Content-Type: application/json
@@ -88,14 +88,20 @@ async fn test() -> Result<()> {
             > {{%
                 json $.id
             %}}
-        ", body = body)
+        ",
+            body = body
+        ),
     )?;
 
     let workdir = canonicalize(workdir.path())?;
     let req = workdir.join(req);
 
-    Command::cargo_bin("fhttp")
-        .unwrap()
+    Command::cargo_bin("fhttp")?
+        .envs([
+            ("URL", mock_server.uri().as_str()),
+            ("USERNAME", "username_secret"),
+            ("PASSWORD", "password_secret"),
+        ])
         .arg("--curl")
         .arg(req.to_str())
         .assert()

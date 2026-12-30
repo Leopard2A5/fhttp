@@ -2,13 +2,13 @@ use std::path::Path;
 use std::str::FromStr;
 
 use anyhow::{Context, Result};
-use pest::iterators::Pair;
 use pest::Parser;
-use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
+use pest::iterators::Pair;
 use reqwest::Method;
+use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
 
 use crate::parsers::normal_parser::{RequestParser, Rule};
-use crate::parsers::{fileupload_regex, Request};
+use crate::parsers::{Request, fileupload_regex};
 use crate::path_utils::RelativePath;
 use crate::postprocessing::response_handler::ResponseHandler;
 use crate::request::body::{Body, MultipartPart};
@@ -270,7 +270,8 @@ mod parse_normal_requests {
 
         assert_eq!(
             result,
-            Request::basic("DELETE", "http://localhost:9000/foo").response_handler_rhai("(2 + 2).to_string()")
+            Request::basic("DELETE", "http://localhost:9000/foo")
+                .response_handler_rhai("(2 + 2).to_string()")
         );
 
         Ok(())
