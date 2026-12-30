@@ -72,6 +72,7 @@ fn get_env_vars_defined_through_requests(
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashMap;
     use std::env;
 
     use anyhow::Result;
@@ -81,7 +82,7 @@ mod tests {
     use crate::execution::execution_order::plan_request_order;
     use crate::path_utils::canonicalize;
     use crate::test_utils::write_test_file;
-    use crate::{Profile, RequestSource, ResponseStore};
+    use crate::{Profile, RequestSource};
 
     #[test]
     fn should_resolve_nested_dependencies() -> Result<()> {
@@ -95,11 +96,11 @@ mod tests {
         let init_request = RequestSource::from_file(&r1, false)?;
 
         let profile = Profile::empty(env::current_dir()?);
-        let mut response_store = ResponseStore::new();
+        let mut response_store = HashMap::new();
 
         let requests = vec![r1, r2, r3, r4, r5];
         requests.iter().enumerate().for_each(|(i, r)| {
-            response_store.store(r.clone(), format!("{}", i));
+            response_store.insert(r.clone(), format!("{}", i));
         });
 
         let coll = plan_request_order(vec![init_request], &profile)?
@@ -124,9 +125,9 @@ mod tests {
         let req2 = RequestSource::from_file(&r2, false)?;
 
         let profile = Profile::empty(env::current_dir().unwrap());
-        let mut response_store = ResponseStore::new();
+        let mut response_store = HashMap::new();
 
-        response_store.store(dep.clone(), "");
+        response_store.insert(dep.clone(), "".to_string());
         let coll = plan_request_order(vec![req1, req2], &profile)?
             .into_iter()
             .map(|req| req.source_path)

@@ -11,8 +11,8 @@ use serde::{Deserialize, Serialize};
 
 pub use profile_variable::ProfileVariable;
 
-use crate::path_utils::RelativePath;
-use crate::{Config, ResponseStore};
+use crate::Config;
+use crate::path_utils::{CanonicalizedPathBuf, RelativePath};
 
 mod profile_variable;
 
@@ -82,7 +82,7 @@ impl Profile {
         &self,
         key: K,
         config: &Config,
-        response_store: &ResponseStore,
+        response_store: &HashMap<CanonicalizedPathBuf, String>,
         default: Option<&'a str>,
         for_dependency: bool,
     ) -> Result<String> {
@@ -90,7 +90,12 @@ impl Profile {
 
         match self.variables.borrow().get(key) {
             Some(ProfileVariable::Request { request }) => {
-                Ok(response_store.get(&self.get_dependency_path(request)?))
+                Ok(response_store
+                    .get(&self.get_dependency_path(request)?)
+                    // This is guaranteed to be a hit, because execution order has been established and checked
+                    // before the first request was even sent.
+                    .unwrap()
+                    .clone())
             }
             Some(var) => var.get(config, for_dependency),
             None => self.get_from_environment(key, config, default),
@@ -206,7 +211,7 @@ mod test {
         };
 
         assert_eq!(
-            profile.get("a", &Config::default(), &ResponseStore::new(), None, true)?,
+            profile.get("a", &Config::default(), &Default::default(), None, true)?,
             String::from("b")
         );
 
@@ -223,7 +228,7 @@ mod test {
         temp_env::with_var("a", Some("A"), || {
             assert_eq!(
                 profile
-                    .get("a", &Config::default(), &ResponseStore::new(), None, true)
+                    .get("a", &Config::default(), &Default::default(), None, true)
                     .unwrap(),
                 String::from("A")
             );
@@ -235,7 +240,7 @@ mod test {
     #[test]
     fn override_with_should_merge() -> Result<()> {
         let config = Config::default();
-        let response_store = ResponseStore::new();
+        let response_store = HashMap::new();
 
         let mut default = Profile::new(
             env::current_dir()?,
