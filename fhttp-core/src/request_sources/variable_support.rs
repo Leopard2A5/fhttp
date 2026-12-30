@@ -1,14 +1,15 @@
+use std::collections::HashMap;
 use std::path::Path;
 
 use anyhow::Result;
 use regex::Captures;
 use uuid::Uuid;
 
-use crate::path_utils::get_dependency_path;
+use crate::path_utils::{CanonicalizedPathBuf, get_dependency_path};
 use crate::preprocessing::dependant::request_dependencies;
 use crate::preprocessing::evaluation::{BaseEvaluation, Evaluation};
 use crate::preprocessing::random_numbers::{RandomNumberEval, parse_min_max, random_int};
-use crate::{Config, Profile, ResponseStore};
+use crate::{Config, Profile};
 
 #[derive(Debug)]
 pub struct EnvVarOccurrence<'a> {
@@ -29,7 +30,7 @@ pub fn replace_evals(
     dependency: bool,
     profile: &Profile,
     config: &Config,
-    response_store: &ResponseStore,
+    response_store: &HashMap<CanonicalizedPathBuf, String>,
 ) -> Result<String> {
     let text = replace_env_vars(text, dependency, profile, config, response_store)?;
     let text = replace_uuids(text);
@@ -68,7 +69,7 @@ fn replace_env_vars(
     dependency: bool,
     profile: &Profile,
     config: &Config,
-    response_store: &ResponseStore,
+    response_store: &HashMap<CanonicalizedPathBuf, String>,
 ) -> Result<String> {
     let variables = get_env_vars(&text);
 
@@ -157,7 +158,7 @@ fn replace_random_ints(text: String) -> Result<String> {
 fn replace_request_dependencies(
     text: String,
     base_path: impl AsRef<Path>,
-    response_store: &ResponseStore,
+    response_store: &HashMap<CanonicalizedPathBuf, String>,
 ) -> Result<String> {
     let reversed_evals = request_dependencies(&text)?;
 
@@ -168,7 +169,10 @@ fn replace_request_dependencies(
 
         for eval in reversed_evals {
             eval.replace(&mut buffer, || {
-                Ok(response_store.get(&get_dependency_path(&base_path, eval.path)?))
+                Ok(response_store
+                    .get(&get_dependency_path(&base_path, eval.path)?)
+                    // due to planned execution order, this is guaranteed to not be None
+                    .unwrap())
             })?;
         }
 
@@ -212,7 +216,7 @@ mod replace_variables {
                 req.replace_variables(
                     &Profile::empty(env::current_dir().unwrap()),
                     &Config::default(),
-                    &ResponseStore::new(),
+                    &Default::default(),
                 )
             },
         )?;
@@ -252,7 +256,7 @@ mod replace_variables {
             req.replace_variables(
                 &Profile::empty(env::current_dir().unwrap()),
                 &Config::default(),
-                &ResponseStore::new(),
+                &Default::default(),
             )
         })?;
 
@@ -290,7 +294,7 @@ mod replace_variables {
             req.replace_variables(
                 &Profile::empty(env::current_dir().unwrap()),
                 &Config::default(),
-                &ResponseStore::new(),
+                &Default::default(),
             )
         })?;
 
@@ -324,7 +328,7 @@ mod replace_variables {
         let req = req.replace_variables(
             &Profile::empty(env::current_dir().unwrap()),
             &Config::default(),
-            &ResponseStore::new(),
+            &Default::default(),
         )?;
 
         assert!(regex.is_match(&req.text));
@@ -363,7 +367,7 @@ mod replace_variables {
         let req = req.replace_variables(
             &Profile::empty(env::current_dir().unwrap()),
             &Config::default(),
-            &ResponseStore::new(),
+            &Default::default(),
         )?;
 
         assert!(regex.is_match(&req.text));
@@ -393,7 +397,7 @@ mod replace_variables {
         req.replace_variables(
             &Profile::empty(env::current_dir().unwrap()),
             &Config::default(),
-            &ResponseStore::new(),
+            &Default::default(),
         )?;
 
         RANDOM_INT_CALLS.with(|calls| {
@@ -410,7 +414,7 @@ mod replace_variables {
     fn random_numbers_should_validate_params() -> Result<()> {
         let profile = Profile::empty(env::current_dir().unwrap());
         let config = Config::default();
-        let response_store = ResponseStore::new();
+        let response_store = HashMap::new();
 
         assert_err!(
             RequestSource::new(
@@ -459,7 +463,7 @@ mod replace_variables {
         let req = req.replace_variables(
             &Profile::empty(env::current_dir().unwrap()),
             &Config::default(),
-            &ResponseStore::new(),
+            &Default::default(),
         )?;
 
         assert_eq!(
@@ -486,8 +490,8 @@ mod replace_variables {
         let profile = Profile::empty(env::current_dir().unwrap());
         let config = Config::default();
         let response_store = {
-            let mut tmp = ResponseStore::new();
-            tmp.store(path.clone(), "FOO");
+            let mut tmp = HashMap::new();
+            tmp.insert(path.clone(), "FOO".to_string());
             tmp
         };
 

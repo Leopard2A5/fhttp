@@ -13,10 +13,8 @@ extern crate wiremock_multipart;
 
 pub use config::Config;
 pub use execution::client::Client;
-pub use execution::response_store::ResponseStore;
 pub use postprocessing::response::Response;
 pub use postprocessing::response_handler::ResponseHandler;
-pub use preprocessing::request_preprocessor::Requestpreprocessor;
 pub use profiles::{Profile, Profiles};
 pub use request_sources::RequestSource;
 

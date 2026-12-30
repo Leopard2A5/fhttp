@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::hash::Hash;
 use std::marker::PhantomData;
 use std::path::Path;
@@ -12,7 +13,7 @@ use crate::request_sources::request_wrapper::RequestWrapper;
 use crate::request_sources::structured_request_source::{
     parse_request_from_json, parse_request_from_yaml,
 };
-use crate::{Config, Profile, ResponseStore};
+use crate::{Config, Profile};
 use anyhow::Result;
 use file_includes::load_file_recursively;
 use variable_support::replace_evals;
@@ -86,7 +87,7 @@ impl RequestSource<Raw> {
         self,
         profile: &Profile,
         config: &Config,
-        response_store: &ResponseStore,
+        response_store: &HashMap<CanonicalizedPathBuf, String>,
     ) -> Result<RequestSource<Preprocessed>> {
         let new_text = replace_evals(
             self.text,

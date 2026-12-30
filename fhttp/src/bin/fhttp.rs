@@ -11,8 +11,8 @@ use fhttp::Args;
 use itertools::Itertools;
 
 use fhttp_core::Client;
-use fhttp_core::Requestpreprocessor;
 use fhttp_core::execution::curl::Curl;
+use fhttp_core::execution::execution_order::plan_request_order;
 use fhttp_core::path_utils::CanonicalizedPathBuf;
 use fhttp_core::{Config, Profile, Profiles, RequestSource};
 
@@ -53,11 +53,13 @@ fn do_it(
         tmp
     };
 
-    let mut preprocessor = Requestpreprocessor::new(profile, requests, config)?;
+    let mut requests_in_order = plan_request_order(requests, &profile)?;
+    let mut response_store = HashMap::new();
+
     let client = Client::new();
 
-    while !preprocessor.is_empty() {
-        let req = preprocessor.next().unwrap()?;
+    while let Some(req) = requests_in_order.pop_front() {
+        let req = req.replace_variables(&profile, &config, &response_store)?;
         let dependency = req.dependency;
         let req = req.parse()?;
         let path = req.source_path;
@@ -91,7 +93,7 @@ fn do_it(
                 return Err(anyhow!("{}", msg));
             }
 
-            preprocessor.notify_response(&path, resp.body());
+            response_store.insert(path.clone(), resp.body().to_string());
 
             if !dependency {
                 writeln!(&mut out, "{}", resp.body())?;
