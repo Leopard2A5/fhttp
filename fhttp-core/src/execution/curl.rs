@@ -63,7 +63,7 @@ impl Curl for Request {
             }
         }
 
-        parts.push(format!("--url \"{}\"", &self.url.replace('"', r#"\""#)));
+        parts.push(format!("--url \"{}\"", self.url.replace('"', r#"\""#)));
 
         parts.join(" \\\n")
     }

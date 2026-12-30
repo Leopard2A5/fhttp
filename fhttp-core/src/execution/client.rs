@@ -50,7 +50,7 @@ impl Client {
                                 })?;
                             if let Some(mime_str) = mime_str {
                                 tmp = tmp.mime_str(&mime_str).with_context(|| {
-                                    format!("error parsing mime string '{}'", &mime_str)
+                                    format!("error parsing mime string '{}'", mime_str)
                                 })?;
                             }
                             multipart = multipart.part(name, tmp);
@@ -63,7 +63,7 @@ impl Client {
                             let mut tmp = multipart::Part::text(text.clone());
                             if let Some(mime_str) = mime_str {
                                 tmp = tmp.mime_str(&mime_str).with_context(|| {
-                                    format!("error parsing mime string '{}'", &mime_str)
+                                    format!("error parsing mime string '{}'", mime_str)
                                 })?;
                             }
                             multipart = multipart.part(name, tmp);

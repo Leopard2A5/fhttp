@@ -64,8 +64,8 @@ fn do_it(
         let req = req.request;
 
         let msg = match config.print_file_paths() {
-            true => format!("{}... ", &path.to_str()),
-            false => format!("{} {}... ", &req.method, req.url),
+            true => format!("{}... ", path.to_str()),
+            false => format!("{} {}... ", req.method, req.url),
         };
 
         config.log(1, msg);

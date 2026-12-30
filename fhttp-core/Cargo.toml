@@ -5,7 +5,6 @@ authors = ["René Perschon <rene.perschon@akelius.de>"]
 edition = "2024"
 license = "MIT"
 description = "core library for the fhttp tool"
-homepage = "https://github.com/Leopard2A5/fhttp"
 documentation = "https://docs.rs/fhttp-core"
 repository = "https://github.com/Leopard2A5/fhttp"
 readme = "../README.asciidoc"

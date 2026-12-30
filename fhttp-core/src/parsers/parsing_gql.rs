@@ -95,9 +95,9 @@ fn parse_header_line(headers: &mut HeaderMap, element: Pair<Rule>) -> Result<()>
     }
 
     headers.insert(
-        HeaderName::from_str(&name).with_context(|| format!("invalid header name: '{}'", &name))?,
+        HeaderName::from_str(&name).with_context(|| format!("invalid header name: '{}'", name))?,
         HeaderValue::from_str(&value)
-            .with_context(|| format!("invalid header value: '{}'", &value))?,
+            .with_context(|| format!("invalid header value: '{}'", value))?,
     );
 
     Ok(())

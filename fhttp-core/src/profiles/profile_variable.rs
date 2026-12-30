@@ -33,7 +33,7 @@ impl ProfileVariable {
                     Ok(format!("$(pass {})", path))
                 } else {
                     if cache.borrow().is_none() {
-                        config.log(2, format!("resolving pass secret '{}'... ", &path));
+                        config.log(2, format!("resolving pass secret '{}'... ", path));
                         let value = resolve_pass(path)?.trim().to_owned();
                         config.logln(2, "done");
                         cache.borrow_mut().replace(value);
@@ -49,7 +49,7 @@ impl ProfileVariable {
                     if cache.borrow().is_none() {
                         config.log(
                             2,
-                            format!("resolving onepassword secret '{}'... ", &onepassword),
+                            format!("resolving onepassword secret '{}'... ", onepassword),
                         );
                         let value = resolve_onepassword(onepassword)?.trim().to_owned();
                         config.logln(2, "done");
