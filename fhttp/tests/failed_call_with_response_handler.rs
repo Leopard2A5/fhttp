@@ -1,7 +1,3 @@
-extern crate assert_cmd;
-extern crate rstest;
-extern crate wiremock;
-
 use anyhow::Result;
 use assert_cmd::Command;
 use fhttp_test_utils::write_test_file;
@@ -20,13 +16,15 @@ async fn test() -> Result<()> {
     let req = write_test_file(
         &workdir,
         "req.http",
-        indoc!("
+        indoc!(
+            "
             POST ${env(URL)}/
 
             > {%
                 json $.data.numbers
             %}
-        ")
+        "
+        ),
     )?;
 
     Mock::given(method("POST"))

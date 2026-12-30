@@ -1,13 +1,13 @@
 use anyhow::Result;
 use linked_hash_set::LinkedHashSet;
 
-use crate::execution::execution_order::plan_request_order;
-use crate::path_utils::CanonicalizedPathBuf;
-use crate::request_sources::Preprocessed;
 use crate::Config;
 use crate::Profile;
 use crate::RequestSource;
 use crate::ResponseStore;
+use crate::execution::execution_order::plan_request_order;
+use crate::path_utils::CanonicalizedPathBuf;
+use crate::request_sources::Preprocessed;
 
 // #[derive(Debug)]
 pub struct Requestpreprocessor {
@@ -52,8 +52,8 @@ impl Iterator for Requestpreprocessor {
 mod dependencies {
     use std::env;
 
-    use crate::test_utils::root;
     use crate::RequestSource;
+    use crate::test_utils::root;
 
     use super::*;
 

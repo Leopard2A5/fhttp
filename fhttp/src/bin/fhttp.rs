@@ -5,15 +5,15 @@ use std::path::PathBuf;
 use std::str::FromStr;
 use std::{env, mem};
 
-use anyhow::{anyhow, bail, Result};
+use anyhow::{Result, anyhow, bail};
 use clap::Parser;
 use fhttp::Args;
 use itertools::Itertools;
 
-use fhttp_core::execution::curl::Curl;
-use fhttp_core::path_utils::CanonicalizedPathBuf;
 use fhttp_core::Client;
 use fhttp_core::Requestpreprocessor;
+use fhttp_core::execution::curl::Curl;
+use fhttp_core::path_utils::CanonicalizedPathBuf;
 use fhttp_core::{Config, Profile, Profiles, RequestSource};
 
 fn main() -> Result<()> {
@@ -64,8 +64,8 @@ fn do_it(
         let req = req.request;
 
         let msg = match config.print_file_paths() {
-            true => format!("{}... ", &path.to_str()),
-            false => format!("{} {}... ", &req.method, req.url),
+            true => format!("{}... ", path.to_str()),
+            false => format!("{} {}... ", req.method, req.url),
         };
 
         config.log(1, msg);
@@ -159,13 +159,11 @@ fn check_curl_requested_for_dependencies(
 
         for possible_dependency in requested_files {
             if let Some(dependency_of) = dependencies.get(&possible_dependency) {
-                return Err(
-                    anyhow!(
-                        "{}\nis a dependency of\n{}.\nIf you want me to print the curl snippet for both requests you'll need to do them separately.",
-                        possible_dependency.to_str(),
-                        dependency_of.to_str(),
-                    )
-                );
+                return Err(anyhow!(
+                    "{}\nis a dependency of\n{}.\nIf you want me to print the curl snippet for both requests you'll need to do them separately.",
+                    possible_dependency.to_str(),
+                    dependency_of.to_str(),
+                ));
             }
         }
     }

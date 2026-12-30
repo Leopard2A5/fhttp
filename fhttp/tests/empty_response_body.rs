@@ -1,9 +1,3 @@
-extern crate assert_cmd;
-extern crate indoc;
-extern crate rstest;
-extern crate temp_dir;
-extern crate wiremock;
-
 use anyhow::Result;
 use assert_cmd::Command;
 use fhttp_test_utils::write_test_file;
@@ -27,7 +21,8 @@ async fn async_test() -> Result<()> {
             > {%
                 json $.data.numbers
             %}
-        ")
+        "
+        ),
     )?;
 
     let mock_server = MockServer::start().await;

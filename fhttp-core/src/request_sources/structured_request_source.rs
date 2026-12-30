@@ -2,14 +2,14 @@ use std::collections::HashMap;
 use std::str::FromStr;
 
 use anyhow::Result;
-use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
 use reqwest::Method;
+use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
 use serde::Deserialize;
 
-use crate::path_utils::{CanonicalizedPathBuf, RelativePath};
-use crate::request::body::{Body, MultipartPart};
-use crate::request::Request;
 use crate::ResponseHandler;
+use crate::path_utils::{CanonicalizedPathBuf, RelativePath};
+use crate::request::Request;
+use crate::request::body::{Body, MultipartPart};
 
 #[derive(Debug, Deserialize)]
 struct StructuredRequestSource {
@@ -94,7 +94,9 @@ impl StructuredResponseHandler {
             Some(ResponseHandler::Json { json_path: json })
         } else if let Some(program) = self.deno {
             Some(ResponseHandler::Deno { program })
-        } else { self.rhai.map(|program| ResponseHandler::Rhai { program }) }
+        } else {
+            self.rhai.map(|program| ResponseHandler::Rhai { program })
+        }
     }
 }
 
@@ -154,9 +156,9 @@ mod tests {
     use indoc::indoc;
     use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
 
+    use crate::ResponseHandler;
     use crate::request::body::MultipartPart;
     use crate::test_utils::root;
-    use crate::ResponseHandler;
 
     use super::*;
 
@@ -491,7 +493,9 @@ mod tests {
                 url: "http://localhost/foo".to_string(),
                 headers: HeaderMap::new(),
                 body: Body::Plain("".to_string()),
-                response_handler: Some(ResponseHandler::Rhai { program: "program".to_string() })
+                response_handler: Some(ResponseHandler::Rhai {
+                    program: "program".to_string()
+                })
             }
         );
 

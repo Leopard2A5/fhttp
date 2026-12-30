@@ -1,10 +1,12 @@
-use reqwest::header::HeaderMap;
+#[cfg(test)]
+use body::MultipartPart;
 use reqwest::Method;
-#[cfg(test)] use serde_json::Value;
-#[cfg(test)] use body::MultipartPart;
+use reqwest::header::HeaderMap;
+#[cfg(test)]
+use serde_json::Value;
 
-use body::Body;
 use crate::postprocessing::response_handler::ResponseHandler;
+use body::Body;
 
 pub mod body;
 
@@ -19,10 +21,7 @@ pub struct Request {
 
 #[cfg(test)]
 impl Request {
-    pub fn basic(
-        method: &'static str,
-        url: &'static str
-    ) -> Self {
+    pub fn basic(method: &'static str, url: &'static str) -> Self {
         use std::str::FromStr;
 
         Request {
@@ -34,74 +33,56 @@ impl Request {
         }
     }
 
-    pub fn add_header(
-        mut self,
-        name: &'static str,
-        value: &'static str,
-    ) -> Self {
-        use std::str::FromStr;
+    pub fn add_header(mut self, name: &'static str, value: &'static str) -> Self {
         use reqwest::header::{HeaderName, HeaderValue};
+        use std::str::FromStr;
 
         self.headers.insert(
             HeaderName::from_str(name).unwrap(),
-            HeaderValue::from_str(value).unwrap()
+            HeaderValue::from_str(value).unwrap(),
         );
 
         self
     }
 
-    pub fn body(
-        mut self,
-        body: &'static str,
-    ) -> Self {
+    pub fn body(mut self, body: &'static str) -> Self {
         self.body = Body::Plain(body.to_owned());
 
         self
     }
 
-    pub fn gql_body(
-        mut self,
-        body: Value,
-    ) -> Self {
-        self.body = Body::Plain(
-            serde_json::to_string(&body).unwrap()
-        );
+    pub fn gql_body(mut self, body: Value) -> Self {
+        self.body = Body::Plain(serde_json::to_string(&body).unwrap());
 
         self
     }
 
-    pub fn multipart(
-        mut self,
-        parts: &[MultipartPart],
-    ) -> Self {
+    pub fn multipart(mut self, parts: &[MultipartPart]) -> Self {
         self.body = Body::Multipart(parts.to_vec());
 
         self
     }
 
-    pub fn response_handler_json(
-        mut self,
-        handler: &'static str,
-    ) -> Self {
-        self.response_handler = Some(ResponseHandler::Json { json_path: handler.to_owned(), });
+    pub fn response_handler_json(mut self, handler: &'static str) -> Self {
+        self.response_handler = Some(ResponseHandler::Json {
+            json_path: handler.to_owned(),
+        });
 
         self
     }
 
-    pub fn response_handler_deno(
-        mut self,
-        handler: &'static str,
-    ) -> Self {
-        self.response_handler = Some(ResponseHandler::Deno { program: handler.to_owned(), });
+    pub fn response_handler_deno(mut self, handler: &'static str) -> Self {
+        self.response_handler = Some(ResponseHandler::Deno {
+            program: handler.to_owned(),
+        });
 
         self
     }
 
-    pub fn response_handler_rhai(
-        mut self,
-        handler: &'static str,
-    ) -> Self {
-        self.response_handler = Some(ResponseHandler::Rhai { program: handler.to_owned(), });
+    pub fn response_handler_rhai(mut self, handler: &'static str) -> Self {
+        self.response_handler = Some(ResponseHandler::Rhai {
+            program: handler.to_owned(),
+        });
 
         self
     }

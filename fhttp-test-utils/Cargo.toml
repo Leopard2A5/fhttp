@@ -2,10 +2,9 @@
 name = "fhttp-test-utils"
 version = "2.0.0"
 authors = ["René Perschon <rperschon85@gmail.com>"]
-edition = "2021"
+edition = "2024"
 license = "MIT"
 description = "test utils library for the fhttp tool"
-homepage = "https://github.com/Leopard2A5/fhttp"
 documentation = "https://docs.rs/fhttp-test-utils"
 repository = "https://github.com/Leopard2A5/fhttp"
 readme = "../README.asciidoc"

@@ -2,8 +2,8 @@
 use std::cell::RefCell;
 use std::ops::Range;
 
-use anyhow::{anyhow, Result};
 use crate::preprocessing::evaluation::BaseEvaluation;
+use anyhow::{Result, anyhow};
 
 #[cfg(test)]
 thread_local!(
@@ -13,7 +13,7 @@ thread_local!(
 #[cfg(not(test))]
 #[allow(unused)]
 pub fn random_int(min: i32, max: i32) -> i32 {
-    use rand::{rng, Rng};
+    use rand::{Rng, rng};
 
     rng().random_range(min..max)
 }

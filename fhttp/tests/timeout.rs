@@ -1,6 +1,3 @@
-extern crate assert_cmd;
-extern crate wiremock;
-
 use std::time::Duration;
 
 use assert_cmd::Command;

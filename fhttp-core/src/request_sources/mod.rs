@@ -5,8 +5,8 @@ use std::path::Path;
 use std::path::PathBuf;
 
 use crate::parsers::{parse_gql_str, parse_str};
-use crate::path_utils::{canonicalize, CanonicalizedPathBuf, RelativePath};
-use crate::preprocessing::dependant::{request_dependencies, Dependant};
+use crate::path_utils::{CanonicalizedPathBuf, RelativePath, canonicalize};
+use crate::preprocessing::dependant::{Dependant, request_dependencies};
 use crate::request_sources::request_dependency_eval::RequestDependencyEval;
 use crate::request_sources::request_wrapper::RequestWrapper;
 use crate::request_sources::structured_request_source::{

@@ -27,13 +27,13 @@ pub enum ProfileVariable {
 impl ProfileVariable {
     pub fn get(&self, config: &Config, for_dependency: bool) -> Result<String> {
         match self {
-            ProfileVariable::StringValue(ref value) => Ok(value.to_owned()),
+            ProfileVariable::StringValue(value) => Ok(value.to_owned()),
             ProfileVariable::PassSecret { pass: path, cache } => {
                 if config.curl() && !for_dependency {
                     Ok(format!("$(pass {})", path))
                 } else {
                     if cache.borrow().is_none() {
-                        config.log(2, format!("resolving pass secret '{}'... ", &path));
+                        config.log(2, format!("resolving pass secret '{}'... ", path));
                         let value = resolve_pass(path)?.trim().to_owned();
                         config.logln(2, "done");
                         cache.borrow_mut().replace(value);
@@ -47,7 +47,10 @@ impl ProfileVariable {
                     Ok(format!("$(op read {})", onepassword))
                 } else {
                     if cache.borrow().is_none() {
-                        config.log(2, format!("resolving onepassword secret '{}'... ", &onepassword));
+                        config.log(
+                            2,
+                            format!("resolving onepassword secret '{}'... ", onepassword),
+                        );
                         let value = resolve_onepassword(onepassword)?.trim().to_owned();
                         config.logln(2, "done");
                         cache.borrow_mut().replace(value);

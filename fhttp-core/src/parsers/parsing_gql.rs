@@ -1,15 +1,15 @@
 use std::str::FromStr;
 
-use anyhow::{anyhow, Context, Result};
-use pest::iterators::Pair;
+use anyhow::{Context, Result, anyhow};
 use pest::Parser;
-use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
+use pest::iterators::Pair;
 use reqwest::Method;
-use serde_json::map::Map;
+use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
 use serde_json::Value;
+use serde_json::map::Map;
 
 use crate::parsers::gql_parser::{RequestParser, Rule};
-use crate::parsers::{fileupload_regex, Request};
+use crate::parsers::{Request, fileupload_regex};
 use crate::postprocessing::response_handler::ResponseHandler;
 use crate::request::body::Body;
 
@@ -95,9 +95,9 @@ fn parse_header_line(headers: &mut HeaderMap, element: Pair<Rule>) -> Result<()>
     }
 
     headers.insert(
-        HeaderName::from_str(&name).with_context(|| format!("invalid header name: '{}'", &name))?,
+        HeaderName::from_str(&name).with_context(|| format!("invalid header name: '{}'", name))?,
         HeaderValue::from_str(&value)
-            .with_context(|| format!("invalid header value: '{}'", &value))?,
+            .with_context(|| format!("invalid header value: '{}'", value))?,
     );
 
     Ok(())

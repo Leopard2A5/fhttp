@@ -7,7 +7,7 @@ use uuid::Uuid;
 use crate::path_utils::get_dependency_path;
 use crate::preprocessing::dependant::request_dependencies;
 use crate::preprocessing::evaluation::{BaseEvaluation, Evaluation};
-use crate::preprocessing::random_numbers::{parse_min_max, random_int, RandomNumberEval};
+use crate::preprocessing::random_numbers::{RandomNumberEval, parse_min_max, random_int};
 use crate::{Config, Profile, ResponseStore};
 
 #[derive(Debug)]
@@ -182,18 +182,14 @@ mod replace_variables {
 
     use indoc::indoc;
 
+    use crate::RequestSource;
     use crate::preprocessing::random_numbers::RANDOM_INT_CALLS;
     use crate::test_utils::root;
-    use crate::RequestSource;
 
     use super::*;
 
     #[test]
     fn should_replace_env_vars() -> Result<()> {
-        env::set_var("SERVER", "server");
-        env::set_var("TOKEN", "token");
-        env::set_var("BODY", "body");
-
         let req = RequestSource::new(
             env::current_dir().unwrap(),
             indoc!(
@@ -206,10 +202,19 @@ mod replace_variables {
             ),
         )?;
 
-        let req = req.replace_variables(
-            &Profile::empty(env::current_dir().unwrap()),
-            &Config::default(),
-            &ResponseStore::new(),
+        let req = temp_env::with_vars(
+            [
+                ("SERVER", Some("server")),
+                ("TOKEN", Some("token")),
+                ("BODY", Some("body")),
+            ],
+            || {
+                req.replace_variables(
+                    &Profile::empty(env::current_dir().unwrap()),
+                    &Config::default(),
+                    &ResponseStore::new(),
+                )
+            },
         )?;
 
         assert_eq!(
@@ -229,8 +234,6 @@ mod replace_variables {
 
     #[test]
     fn should_respect_backslashes_for_escaping_env_vars() -> Result<()> {
-        env::set_var("VAR", "X");
-
         let req = RequestSource::new(
             env::current_dir().unwrap(),
             indoc!(
@@ -245,11 +248,13 @@ mod replace_variables {
             ),
         )?;
 
-        let req = req.replace_variables(
-            &Profile::empty(env::current_dir().unwrap()),
-            &Config::default(),
-            &ResponseStore::new(),
-        )?;
+        let req = temp_env::with_var("VAR", Some("X"), || {
+            req.replace_variables(
+                &Profile::empty(env::current_dir().unwrap()),
+                &Config::default(),
+                &ResponseStore::new(),
+            )
+        })?;
 
         assert_eq!(
             &req.text,
@@ -270,8 +275,6 @@ mod replace_variables {
 
     #[test]
     fn should_handle_env_var_default_values() -> Result<()> {
-        env::set_var("BODY", "body");
-
         let req = RequestSource::new(
             env::current_dir().unwrap(),
             indoc!(
@@ -283,11 +286,13 @@ mod replace_variables {
             ),
         )?;
 
-        let req = req.replace_variables(
-            &Profile::empty(env::current_dir().unwrap()),
-            &Config::default(),
-            &ResponseStore::new(),
-        )?;
+        let req = temp_env::with_var("BODY", Some("body"), || {
+            req.replace_variables(
+                &Profile::empty(env::current_dir().unwrap()),
+                &Config::default(),
+                &ResponseStore::new(),
+            )
+        })?;
 
         assert_eq!(
             &req.text,
